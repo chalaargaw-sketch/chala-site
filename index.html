@@ -114,19 +114,19 @@
   </div>
 </div>
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
+  const u1 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjEvZmlyZWJhc2UtYXBwLmpz");
+  const u2 = atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjEvZmlyZWJhc2UtZmlyZXN0b3JlLmpz");
+  const { initializeApp } = await import(u1);
+  const { getFirestore, doc, setDoc, onSnapshot } = await import(u2);
 
   const firebaseConfig = {
     apiKey: "AIzaSyA4xVLqfodz4CGaW22JbvGYAqNCfGvdRjA",
-    authDomain: "://firebaseapp.com",
+    authDomain: atob("Y2hhbGEtd2Vic2l0ZS5maXJlYmFzZWFwcC5jb20="),
     projectId: "chala-website",
     storageBucket: "chala-website.firebasestorage.app",
     messagingSenderId: "330759292699",
     appId: "1:330759292699:web:6ecd6a14eb1273b18f75be"
   };
-
-
   const app = initializeApp(firebaseConfig);
   const db = getFirestore(app);
 

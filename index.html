@@ -48,6 +48,71 @@
   .sync-badge{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:bold}
   @media(max-width:768px){#appBox{flex-direction:column;padding-bottom:62px}.side{position:fixed;bottom:0;left:0;right:0;width:100%;flex-direction:row;justify-content:space-around;padding:5px 3px;z-index:900;gap:2px}.side h3,.bk-box{display:none}.side button{flex:1;text-align:center;font-size:10px;padding:6px 2px}.mob-top-act{display:flex!important;gap:4px;width:100%;margin-top:4px}.main{padding:6px}td select,td input{min-width:90px;padding:5px 3px}}
 </style></head><body>
+<div id="loginBox">
+  <div class="l-card" id="loginFormCard">
+    <h2>Dirree</h2><div class="sec-badge">🛡️ SHA-256 & Cloud Synced (Online)</div>
+    <label>Koodii Fayyadamaa:</label><input type="text" id="lUser" autocomplete="off" placeholder="User Code...">
+    <label>Jecha Icchitii:</label><div class="pw-wrap"><input type="password" id="lPass" placeholder="Password..."><button type="button" class="pw-eye" onclick="togglePw('lPass')">👁️</button></div>
+    <div id="loginBlockAlert" class="blk-msg"></div>
+    <button class="l-btn" onclick="doLogin()">🔐 Seeni</button>
+    <span class="f-link" onclick="toggleForgot(true)">🔑 Forget Password?</span>
+    <div class="dev-tag">Qopheessaan:- Caalaa Argawuu Itichaa</div>
+  </div>
+  <div class="l-card" id="forgotFormCard" style="display:none">
+    <h2>Dirree — Forget Password</h2>
+    <label>User Code:</label><input type="text" id="fUser" placeholder="User Code...">
+    <label>Forgot Code:</label><input type="password" id="fCode" placeholder="Security Code...">
+    <label>Password Haaraa:</label><div class="pw-wrap"><input type="password" id="fNewPass" placeholder="Password haaraa..."><button type="button" class="pw-eye" onclick="togglePw('fNewPass')">👁️</button></div>
+    <button class="l-btn" style="background:#16a34a" onclick="doForgotReset()">Jijjiiri</button><span class="f-link" onclick="toggleForgot(false)">⬅️ Deebi'i</span>
+    <div class="dev-tag">Qopheessaan:- Caalaa Argawuu Itichaa</div>
+  </div>
+</div>
+
+<div id="profModal"><div class="p-card"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #1e3a8a;padding-bottom:6px;margin-bottom:8px"><b style="color:#1e3a8a;font-size:15px" id="profTitle">Profile</b><button class="dl" onclick="document.getElementById('profModal').style.display='none'">✖</button></div><div id="profBody" style="font-size:12px;line-height:1.5"></div></div></div>
+
+<div id="passModal"><div class="l-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#1e3a8a;font-size:15px">🔑 Password Jijjiiruu</b><button class="dl" onclick="document.getElementById('passModal').style.display='none'">✖</button></div>
+  <label>Password Duraanii:</label><div class="pw-wrap"><input type="password" id="oldP"><button type="button" class="pw-eye" onclick="togglePw('oldP')">👁️</button></div>
+  <label>Password Haaraa:</label><div class="pw-wrap"><input type="password" id="newP1"><button type="button" class="pw-eye" onclick="togglePw('newP1')">👁️</button></div>
+  <label>Irra Deebi'i:</label><div class="pw-wrap"><input type="password" id="newP2"><button type="button" class="pw-eye" onclick="togglePw('newP2')">👁️</button></div>
+  <button class="l-btn" style="background:#16a34a" onclick="changeOwnPass()">✔ Jijjiiri</button>
+</div></div>
+
+<div id="appBox">
+  <div class="side">
+    <h3>🛡️ Dirree</h3>
+    <button id="b1" onclick="tab(1)">1. Miseensa & Buusii</button><button id="b2" onclick="tab(2)">2. Attendance</button><button id="b3" onclick="tab(3)">3. Galmee Buusii</button><button id="b4" onclick="tab(4)">4. Cuunfaa Buusii</button><button id="b5" onclick="tab(5)">5. Cuunfaa Att</button><button id="b6" onclick="tab(6)">⚙️ System</button>
+    <div class="bk-box"><button id="btnPerm" style="background:#7c3aed;text-align:center;display:none" onclick="toggleDeputyPerm()">🔑 Hayyama: CUFAA</button><button style="background:#0284c7;text-align:center" onclick="openPassModal()">🔑 Password Jijjiiri</button><button style="background:#dc2626;text-align:center" onclick="doLogout()">🚪 Bahi</button></div>
+  </div>
+  <div class="main">
+    <div class="front-hdr"><div class="front-usr">👤 <span id="roleBadge">User</span></div><span class="sync-badge" id="syncStatus">☁️ Cloud Synced</span><div class="front-grp" id="grpBadge">Garee</div><div class="mob-top-act" style="display:none"><button id="btnPermMob" class="blk" style="flex:1;display:none" onclick="toggleDeputyPerm()">🔑 Hayyama: CUFAA</button><button class="ed" style="flex:1" onclick="openPassModal()">🔑 Password</button><button class="dl" style="flex:1" onclick="doLogout()">🚪 Bahi</button></div></div>
+    <div id="gaddaBanner" class="gadda-alert" style="display:none"></div>
+    <div id="headGaddaBox" class="sys-card" style="display:none;border-left:4px solid #dc2626;background:#fef2f2"><b style="color:#991b1b;font-size:12px">🕯️ Mana Gaddi Itti Gale Galmeessi:</b><div class="row" style="margin-top:5px;margin-bottom:0"><input id="gaddaWho" placeholder="Maqaa Nama Gaddi Itti Galee..."><div class="dt"><select id="gMo"></select><select id="gDy"></select><select id="gYr"></select></div><button class="save" style="background:#dc2626" onclick="addGaddaEvent()">📢 Galmeessi</button></div></div>
+
+    <div id="p1" class="box">
+      <div class="top-bar"><select id="mMode" onchange="tMode()" style="max-width:190px"><option value="old">1. Duraan Jiru (A-Z)</option><option value="new">2. Haaraa Galmeessuu</option></select><div style="display:flex;align-items:center;gap:4px"><span style="font-size:11px;font-weight:bold">Guyyaa:</span><div class="dt" style="width:180px"><select id="qMo" onchange="draw()"></select><select id="qDy"></select><select id="qYr" onchange="draw()"></select></div></div><div class="win-btns"><button id="wMin" class="win-btn active" onclick="setWin('min')">➖ Min (3)</button><button id="wMax" class="win-btn" onclick="setWin('max')">➕ Max</button><button id="wHide" class="win-btn" onclick="setWin('hide')">✖ Cufi</button></div></div>
+      <div id="mForm" class="row" style="display:none;background:#f8fafc;padding:8px;border-radius:6px"><input type="hidden" id="eIdx" value="-1"><input id="m1" placeholder="Maqaa"><input id="m2" type="tel" placeholder="Bilbila"><input id="m3" placeholder="Ganda"><div class="dt"><select id="mMo"></select><select id="mDy"></select><select id="mYr"></select></div><button class="save" id="mBtn" onclick="addM()">Olkaa'i</button></div>
+      <div id="mTableWrap" class="tbl-scroll"><table><thead><tr><th>#</th><th>Maqaa Miseensaa</th><th>1. Guyyaa Iddirii</th><th>2. Mana Gaddaa</th><th>3. Bakka Awwaalchaa</th><th>4. Gosa Kaffaltii</th><th>5. Akkaataa & Hamma</th><th>6. Gocha</th><th>7. Status</th><th class="mem-col">8. Miseensa</th></tr></thead><tbody id="t1"></tbody></table></div>
+      <div class="sum" id="s1"></div>
+    </div>
+    <div id="p2" class="box"><div class="top-bar"><b style="color:#1e3a8a;font-size:13px">Tarree Attendance</b><div class="win-btns"><button id="awMin" class="win-btn active" onclick="setAttWin('min')">➖ Min (10)</button><button id="awMax" class="win-btn" onclick="setAttWin('max')">➕ Max</button><button id="awHide" class="win-btn" onclick="setAttWin('hide')">✖ Cufi</button></div></div><div id="aTableWrap" class="tbl-scroll"><table><thead><tr><th>#</th><th>Maqaa</th><th>Bakka / Mana Gaddaa</th><th>Haala</th><th>Guyyaa</th><th>Gocha</th></tr></thead><tbody id="t2"></tbody></table></div><div class="sum" id="s2"></div></div>
+
+    <div id="p3" class="box"><div class="top-bar"><b style="color:#1e3a8a;font-size:13px">Galmee Buusii</b><div class="win-btns"><button id="uwMin" class="win-btn active" onclick="setUWin('min')">➖ Min (10)</button><button id="uwMax" class="win-btn" onclick="setUWin('max')">➕ Max</button><button id="uwHide" class="win-btn" onclick="setUWin('hide')">✖ Cufi</button></div></div><div id="uTableWrap" class="tbl-scroll"><table><thead><tr><th>#</th><th>Maqaa</th><th>Gosa / Mana Gaddaa</th><th>Karaa</th><th>ETB</th><th>Guyyaa</th><th>Gocha</th></tr></thead><tbody id="t3"></tbody></table></div><div class="sum" id="s3"></div></div>
+
+    <div id="p4" class="box"><h4 style="margin:0 0 6px;color:#1e3a8a">📊 1. Ida'ama Gosa Kaffaltii (5n)</h4><div class="tbl-scroll"><table><thead><tr><th>Buusii Idilee</th><th>Aksiyoonaa</th><th>Mana Gaddaa</th><th>Adabbii</th><th>Jaalalaa</th><th>Ida'ama Hundaa</th></tr></thead><tbody id="t4_1"></tbody></table></div><h4 style="margin:14px 0 6px;color:#0d9488">📅 2. Gabaasa Yeroo (Ji'a 1, 3, 6 & Waggaa 1)</h4><div class="tbl-scroll"><table><thead><tr><th>Yeroo</th><th>Buusii Idilee</th><th>Aksiyoonaa</th><th>Mana Gaddaa</th><th>Adabbii</th><th>Jaalalaa</th><th>Ida'ama</th></tr></thead><tbody id="t4_2"></tbody></table></div></div>
+
+    <div id="p5" class="box"><div class="grid3"><div class="card"><h4 id="h1">1. Guyyaa Iddirii (0)</h4><ul id="l1"></ul></div><div class="card"><h4 id="h2">2. Awwaalcha (0)</h4><ul id="l2"></ul></div><div class="card"><h4 id="h3">3. Mana Gaddaa (0)</h4><ul id="l3"></ul></div></div><div class="sum" id="s5"></div></div>
+
+    <div id="p6" class="box">
+      <h3 style="margin-top:0;color:#1e3a8a">⚙️ Manage System — Super Admin (Caalaa)</h3>
+      <div class="sys-card" style="border-left:4px solid #0d9488"><h4>1. Garee Haaraa Banuu (2-001, 3-001...)</h4><div class="row"><input id="newGrpName" placeholder="Maqaa Garee"><button class="save" style="background:#0d9488" onclick="createGroup()">+ Garee Bani</button></div><div id="grpListShow" style="font-size:12px;color:#334155;font-weight:bold"></div></div>
+      <div class="sys-card"><h4>2. Create Account</h4><div class="row"><select id="newUGrp"></select><input id="newUName" placeholder="Koodii"><div class="pw-wrap" style="margin:0"><input type="password" id="newUPass" placeholder="Password"><button type="button" class="pw-eye" onclick="togglePw('newUPass')">👁️</button></div><select id="newURole"><option value="head">Itti Gaafatamaa</option><option value="deputy">Itti Aanaa</option><option value="cashier">Qarshii Qabaa</option><option value="audit">Oodiitii</option></select><button class="save" onclick="createAcc()">Create</button></div></div>
+      <div class="sys-card"><div class="top-bar"><h4 style="margin:0">3. Reset & Block</h4><div class="win-btns"><button id="swMin" class="win-btn active" onclick="setSysWin('min')">➖ Min (10)</button><button id="swMax" class="win-btn" onclick="setSysWin('max')">➕ Max</button><button id="swHide" class="win-btn" onclick="setSysWin('hide')">✖ Cufi</button></div></div><div id="sysTableWrap" class="tbl-scroll"><table><thead><tr><th>Garee</th><th>User</th><th>Gahee</th><th>Haala</th><th>Gocha</th></tr></thead><tbody id="sysUserTable"></tbody></table></div></div>
+      <div class="sys-card"><h4>4. Backup & Restore</h4><button class="save" style="background:#0d9488" onclick="bkOut()">💾 Backup</button> <button class="save" style="background:#d97706" onclick="document.getElementById('rFile').click()">📂 Restore</button><input type="file" id="rFile" accept=".json" style="display:none" onchange="bkIn(event)"></div>
+      <div class="sys-card" style="border-left:4px solid #2563eb"><h4>5. Password Itti Gaafatamaa, Itti Aanaa, Qarshii Qabaa & Oodiitii</h4><div class="row"><select id="s5Grp"></select><select id="s5Role"><option value="head">Itti Gaafatamaa</option><option value="deputy">Itti Aanaa</option><option value="cashier">Qarshii Qabaa</option><option value="audit">Oodiitii</option></select><input id="s5User" placeholder="Koodii"><div class="pw-wrap" style="margin:0"><input type="password" id="s5Pass" placeholder="Password Haaraa"><button type="button" class="pw-eye" onclick="togglePw('s5Pass')">👁️</button></div><button class="save" onclick="superCreateOrReset()">Create / Reset</button></div><div class="row" style="margin-bottom:0"><input id="s5ForgotCode" placeholder="Forgot Code Haaraa..."><button class="ed" onclick="updateForgotCode()">🔑 Forgot Code Haaromsi</button></div></div>
+    </div>
+    <div class="app-ftr">Qopheessaan:- Caalaa Argawuu Itichaa</div>
+  </div>
+</div>
 <script type="module">
   import { initializeApp } from "https://gstatic.com";
   import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
@@ -118,92 +183,6 @@
   window.togglePw = function(id){var e=document.getElementById(id);if(e)e.type=(e.type==='password')?'text':'password'}
   window.setSysWin = function(st){sysWinState=st;['swMin','swMax','swHide'].forEach(function(id,i){document.getElementById(id).className=(['min','max','hide'][i]===st)?'win-btn active':'win-btn'});document.getElementById('sysTableWrap').style.display=st==='hide'?'none':'block';renderSys()}
   async function saveSys(){renderSys();await pushSysCloud()}
-
-  window.createGroup = async function(){var nm=document.getElementById('newGrpName').value.trim();if(!nm)return alert("Maqaa garee barreessi!");var gNum=sysGroups.length+1,gid="g"+gNum,defH=await sha256("1234");sysGroups.push({id:gid,num:gNum,name:"Garee "+gNum+"ffaa ("+nm+")"});['head','deputy','audit','cashier'].forEach(function(r,i){sysUsers.push({u:gNum+"-00"+(i+1),h:defH,role:r,grp:gid,blocked:false})});document.getElementById('newGrpName').value="";await saveSys();alert("Garee "+gNum+"ffaan banameera!")}
-  window.toggleForgot = function(s){document.getElementById('loginFormCard').style.display=s?'none':'block';document.getElementById('forgotFormCard').style.display=s?'block':'none'}
-  window.doForgotReset = async function(){var u=document.getElementById('fUser').value.trim(),c=document.getElementById('fCode').value.trim(),np=document.getElementById('fNewPass').value.trim();if(await sha256(c)!==forgotHash)return alert("Forgot Code dogoggora!");if(np.length<4)return alert("Dijiitii 4+ galchi!");var f=sysUsers.find(function(x){return x.u.toLowerCase()===u.toLowerCase()});if(!f)return alert("User hin argamne!");f.h=await sha256(np);await saveSys();alert("Haaromfameera!");toggleForgot(false)}
-  window.updateForgotCode = async function(){var nc=document.getElementById('s5ForgotCode').value.trim();if(nc.length<4)return alert("Dijiitii 4+ galchi!");forgotHash=await sha256(nc);document.getElementById('s5ForgotCode').value="";await pushSysCloud();alert("Forgot Code haaromfameera!")}
-  window.superCreateOrReset = async function(){var g=document.getElementById('s5Grp').value,r=document.getElementById('s5Role').value,u=document.getElementById('s5User').value.trim(),p=document.getElementById('s5Pass').value.trim();if(!g||!u||p.length<4)return alert("Hunda guuti (4+)!");var nh=await sha256(p),ex=sysUsers.find(function(x){return x.u.toLowerCase()===u.toLowerCase()});if(ex){ex.h=nh;ex.role=r;ex.grp=g;ex.blocked=false;alert("Reset & Unblock ta'eera!")}else{sysUsers.push({u:u,h:nh,role:r,grp:g,blocked:false});alert("Uumameera!")}document.getElementById('s5User').value="";document.getElementById('s5Pass').value="";await saveSys()}
-  window.createAcc = async function(){var g=document.getElementById('newUGrp').value,u=document.getElementById('newUName').value.trim(),p=document.getElementById('newUPass').value.trim(),r=document.getElementById('newURole').value;if(!g||!u||p.length<4)return alert("Hunda guuti (4+)!");if(sysUsers.some(function(x){return x.u.toLowerCase()===u.toLowerCase()}))return alert("Duraan jira!");sysUsers.push({u:u,h:await sha256(p),role:r,grp:g,blocked:false});document.getElementById('newUName').value="";document.getElementById('newUPass').value="";await saveSys()}
-  window.resetAcc = async function(i){var np=prompt("Password haaraa (4+):");if(np&&np.trim().length>=4){sysUsers[i].h=await sha256(np.trim());sysUsers[i].blocked=false;await saveSys();alert("Reset!")}}
-  window.toggleBlockAcc = async function(i){if(sysUsers[i].u==="Caalaa")return alert("Super Admin block hin ta'u!");sysUsers[i].blocked=!sysUsers[i].blocked;if(!sysUsers[i].blocked)userFails[sysUsers[i].u.toLowerCase()]=0;await saveSys()}
-  function getGrpName(gid){if(gid==="ALL")return"Dirree Guutuu";var g=sysGroups.find(function(x){return x.id===gid});return g?g.name:gid}
-  function renderSys(){document.getElementById('grpListShow').textContent="Gareewwan ("+sysGroups.length+"): "+sysGroups.map(function(g){return g.name}).join(" | ");var gOpts=sysGroups.map(function(g){return`<option value="${esc(g.id)}">${esc(g.name)}</option>`}).join('');document.getElementById('newUGrp').innerHTML=gOpts;document.getElementById('s5Grp').innerHTML=gOpts;var rn={super:"Super Admin",head:"Itti Gaafatamaa",deputy:"Itti Aanaa",audit:"Oodiitii",cashier:"Qarshii Qabaa"},hS="";sysUsers.forEach(function(x,i){if(sysWinState==='max'||(sysWinState==='min'&&i<10)){hS+=`<tr><td><b>${esc(getGrpName(x.grp))}</b></td><td><b>${esc(x.u)}</b></td><td>${rn[x.role]}</td><td style="color:${x.blocked?'#dc2626':'#16a34a'};font-weight:bold">${x.blocked?'BLOCKED':'ACTIVE'}</td><td><button class="ed" onclick="resetAcc(${i})">Reset</button><button class="dl" style="background:${x.blocked?'#16a34a':'#dc2626'}" onclick="toggleBlockAcc(${i})">${x.blocked?'Unblock':'Block'}</button></td></tr>`}});if(sysWinState==='min'&&sysUsers.length>10)hS+=`<tr><td colspan="5" style="text-align:center"><a href="#" onclick="setSysWin('max');return false">... Max tuqaa ...</a></td></tr>`;document.getElementById('sysUserTable').innerHTML=hS}
-  function updatePermBtn(){if(!currentUser)return;var a=!!grpPerms[currentUser.grp],b=document.getElementById('btnPerm'),bm=document.getElementById('btnPermMob');b.textContent=a?"🔓 Hayyama: BANAA":"🔑 Hayyama: CUFAA";b.style.background=a?"#16a34a":"#7c3aed";bm.textContent=a?"🔓 Hayyama: BANAA":"🔑 Hayyama: CUFAA"}
-  window.toggleDeputyPerm = async function(){grpPerms[currentUser.grp]=!grpPerms[currentUser.grp];updatePermBtn();await pushSysCloud()}
-  window.openPassModal = function(){document.getElementById('oldP').value="";document.getElementById('newP1').value="";document.getElementById('newP2').value="";document.getElementById('passModal').style.display='flex'}
-  window.changeOwnPass = async function(){if(!currentUser)return;var op=document.getElementById('oldP').value.trim(),p1=document.getElementById('newP1').value.trim(),p2=document.getElementById('newP2').value.trim();if(await sha256(op)!==currentUser.h)return alert("Password duraanii dogoggora!");if(p1.length<4)return alert("Dijiitii 4+ galchi!");if(p1!==p2)return alert("Wal hin fakkaatu!");var nh=await sha256(p1);currentUser.h=nh;var idx=sysUsers.findIndex(function(x){return x.u===currentUser.u});if(idx!==-1)sysUsers[idx].h=nh;await saveSys();document.getElementById('passModal').style.display='none';alert("Jijjiirameera!")}
-<script type="module">
-  import { initializeApp } from "https://gstatic.com";
-  import { getFirestore, doc, setDoc, onSnapshot } from "https://gstatic.com";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyA4xVLqfodz4CGaW22JbvGYAqNCfGvdRjA",
-    authDomain: "://firebaseapp.com",
-    projectId: "chala-website",
-    storageBucket: "chala-website.firebasestorage.app",
-    messagingSenderId: "330759292699",
-    appId: "1:330759292699:web:6ecd6a14eb1273b18f75be"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const db = getFirestore(app);
-
-  function esc(s){return String(s||'').replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
-  async function sha256(str){var buf=new TextEncoder().encode("DIRREE_SALT_2026_"+str),hash=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("")}
-
-  var currentUser=null,sysWinState='min',idleTimer=null,userFails={},unsubGroup=null;
-  var sysGroups=[{id:"g1",num:1,name:"Garee 1ffaa"}];
-  var sysUsers=[],grpPerms={},gaddaList={},forgotHash="";
-  var dbM=[],dbA=[],dbU=[],winState='min',attWinState='min',uWinState='min';
-
-  onSnapshot(doc(db, "dirree_app", "system"), async (snap) => {
-    if (snap.exists()) {
-      const d = snap.data();
-      if (d.groups) sysGroups = d.groups;
-      if (d.users) sysUsers = d.users;
-      if (d.perms) grpPerms = d.perms;
-      if (d.gaddaList) gaddaList = d.gaddaList;
-      if (d.forgotHash) forgotHash = d.forgotHash;
-      if (currentUser) {
-        updatePermBtn();
-        if (currentUser.role === 'super') renderSys();
-        else { renderGaddaBanner(); draw(); }
-      }
-    } else {
-      sysUsers=[
-        {u:"Caalaa",h:await sha256("1234"),role:"super",grp:"ALL",blocked:false},
-        {u:"1-001",h:await sha256("2222"),role:"head",grp:"g1",blocked:false},
-        {u:"1-002",h:await sha256("3333"),role:"deputy",grp:"g1",blocked:false},
-        {u:"1-003",h:await sha256("4444"),role:"audit",grp:"g1",blocked:false},
-        {u:"1-004",h:await sha256("5555"),role:"cashier",grp:"g1",blocked:false}
-      ];
-      forgotHash = await sha256("2019");
-      await pushSysCloud();
-    }
-  });
-
-  async function pushSysCloud() {
-    setSyncBadge("⏳ Ol-fe'aa jira...");
-    await setDoc(doc(db, "dirree_app", "system"), {
-      groups: sysGroups, users: sysUsers, perms: grpPerms, gaddaList: gaddaList, forgotHash: forgotHash
-    });
-    setSyncBadge("☁️ Cloud Synced");
-  }
-
-  function setSyncBadge(txt) {
-    var el = document.getElementById('syncStatus');
-    if (el) el.textContent = txt;
-  }
-
-  function showBlockAlert(m){var b=document.getElementById('loginBlockAlert');b.innerHTML=m;b.style.display='block'}
-  function hideBlockAlert(){var b=document.getElementById('loginBlockAlert');b.style.display='none';b.innerHTML=''}
-  function resetIdle(){clearTimeout(idleTimer);if(currentUser)idleTimer=setTimeout(function(){alert("Nageenyaaf (15 daqiiqaa) ofumaan baatanittu!");doLogout()},900000)}
-  ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,resetIdle));
-  window.togglePw = function(id){var e=document.getElementById(id);if(e)e.type=(e.type==='password')?'text':'password'}
-  window.setSysWin = function(st){sysWinState=st;['swMin','swMax','swHide'].forEach(function(id,i){document.getElementById(id).className=(['min','max','hide'][i]===st)?'win-btn active':'win-btn'});document.getElementById('sysTableWrap').style.display=st==='hide'?'none':'block';renderSys()}
-  async function saveSys(){renderSys();await pushSysCloud()}
-
   window.createGroup = async function(){var nm=document.getElementById('newGrpName').value.trim();if(!nm)return alert("Maqaa garee barreessi!");var gNum=sysGroups.length+1,gid="g"+gNum,defH=await sha256("1234");sysGroups.push({id:gid,num:gNum,name:"Garee "+gNum+"ffaa ("+nm+")"});['head','deputy','audit','cashier'].forEach(function(r,i){sysUsers.push({u:gNum+"-00"+(i+1),h:defH,role:r,grp:gid,blocked:false})});document.getElementById('newGrpName').value="";await saveSys();alert("Garee "+gNum+"ffaan banameera!")}
   window.toggleForgot = function(s){document.getElementById('loginFormCard').style.display=s?'none':'block';document.getElementById('forgotFormCard').style.display=s?'block':'none'}
   window.doForgotReset = async function(){var u=document.getElementById('fUser').value.trim(),c=document.getElementById('fCode').value.trim(),np=document.getElementById('fNewPass').value.trim();if(await sha256(c)!==forgotHash)return alert("Forgot Code dogoggora!");if(np.length<4)return alert("Dijiitii 4+ galchi!");var f=sysUsers.find(function(x){return x.u.toLowerCase()===u.toLowerCase()});if(!f)return alert("User hin argamne!");f.h=await sha256(np);await saveSys();alert("Haaromfameera!");toggleForgot(false)}

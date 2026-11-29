@@ -47,6 +47,8 @@
   .p-card{background:#fff;width:450px;max-width:100%;max-height:85vh;overflow-y:auto;border-radius:10px;padding:14px}
   .sync-badge{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:bold}
   @media(max-width:768px){#appBox{flex-direction:column;padding-bottom:62px}.side{position:fixed;bottom:0;left:0;right:0;width:100%;flex-direction:row;justify-content:space-around;padding:5px 3px;z-index:900;gap:2px}.side h3,.bk-box{display:none}.side button{flex:1;text-align:center;font-size:10px;padding:6px 2px}.mob-top-act{display:flex!important;gap:4px;width:100%;margin-top:4px}.main{padding:6px}td select,td input{min-width:90px;padding:5px 3px}}
+@media print{.side,.front-hdr,.top-bar,.win-btns,#headGaddaBox,#mForm,button,select,input{display:none!important}body,#appBox,.main,.box{background:#fff!important;padding:0!important;margin:0!important}th{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact}}
+
 </style></head><body>
 <div id="loginBox">
   <div class="l-card" id="loginFormCard">
@@ -84,7 +86,8 @@
     <div class="bk-box"><button id="btnPerm" style="background:#7c3aed;text-align:center;display:none" onclick="toggleDeputyPerm()">🔑 Hayyama: CUFAA</button><button style="background:#0284c7;text-align:center" onclick="openPassModal()">🔑 Password Jijjiiri</button><button style="background:#dc2626;text-align:center" onclick="doLogout()">🚪 Bahi</button></div>
   </div>
   <div class="main">
-    <div class="front-hdr"><div class="front-usr">👤 <span id="roleBadge">User</span></div><span class="sync-badge" id="syncStatus">☁️ Cloud Synced</span><div class="front-grp" id="grpBadge">Garee</div><div class="mob-top-act" style="display:none"><button id="btnPermMob" class="blk" style="flex:1;display:none" onclick="toggleDeputyPerm()">🔑 Hayyama: CUFAA</button><button class="ed" style="flex:1" onclick="openPassModal()">🔑 Password</button><button class="dl" style="flex:1" onclick="doLogout()">🚪 Bahi</button></div></div>
+    <div class="front-hdr"><div class="front-usr">👤 <span id="roleBadge">User</span></div><span class="sync-badge" id="syncStatus">☁️ Cloud Synced</span><div class="front-grp" id="grpBadge">Garee</div><button class="ed" style="background:#0f172a" onclick="window.print()">🖨️ Print</button>
+<div class="mob-top-act" style="display:none"><button id="btnPermMob" class="blk" style="flex:1;display:none" onclick="toggleDeputyPerm()">🔑 Hayyama: CUFAA</button><button class="ed" style="flex:1" onclick="openPassModal()">🔑 Password</button><button class="dl" style="flex:1" onclick="doLogout()">🚪 Bahi</button></div></div>
     <div id="gaddaBanner" class="gadda-alert" style="display:none"></div>
     <div id="headGaddaBox" class="sys-card" style="display:none;border-left:4px solid #dc2626;background:#fef2f2"><b style="color:#991b1b;font-size:12px">🕯️ Mana Gaddi Itti Gale Galmeessi:</b><div class="row" style="margin-top:5px;margin-bottom:0"><input id="gaddaWho" placeholder="Maqaa Nama Gaddi Itti Galee..."><div class="dt"><select id="gMo"></select><select id="gDy"></select><select id="gYr"></select></div><button class="save" style="background:#dc2626" onclick="addGaddaEvent()">📢 Galmeessi</button></div></div>
 

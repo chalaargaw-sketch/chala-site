@@ -36,7 +36,8 @@
   .dl{background:#dc2626;color:#fff;border:none;padding:5px 7px;border-radius:4px;cursor:pointer;font-size:11px}
   .tbl-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
   table{width:100%;border-collapse:collapse;font-size:11.5px}th,td{border:1px solid #e2e8f0;padding:5px 4px;text-align:left;vertical-align:middle}th{background:#1e3a8a;color:#fff;white-space:nowrap}
-  .mem-col{min-width:215px;white-space:nowrap}.row-blk{background:#fee2e2!important;opacity:.85}
+  .mem-col{position:relative;white-space:nowrap}.act-menu{display:none;position:absolute;right:0;top:100%;background:#fff;border:1.5px solid #cbd5e1;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.2);z-index:50;min-width:125px;padding:4px}.act-menu button{display:block;width:100%;text-align:left;margin-bottom:3px;padding:6px 8px}.act-menu button:last-child{margin-bottom:0}
+  .row-blk{background:#fee2e2!important;opacity:.85}
   .st-paid{background:#dcfce7;color:#166534;font-weight:bold;padding:3px 6px;border-radius:4px;display:inline-block}
   .st-pend{background:#fef3c7;color:#92400e;font-weight:bold;padding:3px 6px;border-radius:4px;display:inline-block}
   .sum{margin-top:8px;padding:8px 10px;background:#e2e8f0;border-radius:5px;font-weight:bold;text-align:right;font-size:12px}.tot{background:#dcfce7;font-weight:bold;color:#166534}
@@ -47,7 +48,7 @@
   .p-card{background:#fff;width:450px;max-width:100%;max-height:85vh;overflow-y:auto;border-radius:10px;padding:14px}
   .sync-badge{background:#dcfce7;color:#166534;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:bold}
   .ro-banner{background:#fef3c7;border:1px solid #f59e0b;color:#92400e;padding:6px 10px;border-radius:6px;margin-bottom:8px;font-size:11.5px;font-weight:bold}
-  @media(max-width:768px){#appBox{flex-direction:column;padding-bottom:62px}.side{position:fixed;bottom:0;left:0;right:0;width:100%;flex-direction:row;justify-content:space-around;padding:5px 3px;z-index:900;gap:2px}.side h3,.bk-box{display:none}.side button{flex:1;text-align:center;font-size:10px;padding:6px 2px}.mob-top-act{display:flex!important;gap:4px;width:100%;margin-top:4px}.main{padding:6px}td select,td input{min-width:90px;padding:5px 3px}}
+  @media(max-width:768px){#appBox{flex-direction:column}.side{width:100%;flex-direction:column;padding:8px;gap:4px}.side h3,.bk-box{display:none}.side button{width:100%;text-align:left;font-size:12px;padding:8px 10px}.mob-top-act{display:flex!important;gap:4px;width:100%;margin-top:4px}.main{padding:6px}td select,td input{min-width:90px;padding:5px 3px}}
 @media print{.side,.front-hdr,.top-bar,.win-btns,#headGaddaWrap,#mForm,button,select,input{display:none!important}body,#appBox,.main,.box{background:#fff!important;padding:0!important;margin:0!important}th{background:#1e3a8a!important;color:#fff!important;-webkit-print-color-adjust:exact}}
 </style></head><body>
 <div id="loginBox">
@@ -82,25 +83,20 @@
 <div id="editGrpModal"><div class="l-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#1e3a8a;font-size:15px">✏️ Maqaa Garee Jijjiiruu</b><button class="dl" onclick="document.getElementById('editGrpModal').style.display='none'">✖</button></div>
   <input type="hidden" id="egIdx">
   <label>Maqaa Garee Haaraa:</label><input type="text" id="egName" placeholder="Maqaa Garee...">
-  <label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="egBlocked" style="width:auto"> Gareen kun BLOCK haa ta'u (Mallattoo kaasi yoo banuu barbaadde)</label>
+  <label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="egBlocked" style="width:auto"> Gareen kun BLOCK haa ta'u</label>
   <button class="l-btn" style="background:#16a34a;margin-top:10px" onclick="saveEditedGrp()">💾 Olkaa'i (Haaromsi)</button>
 </div></div>
 
 <div id="editUserModal"><div class="l-card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="color:#1e3a8a;font-size:15px">✏️ Maqaa & Odeeffannoo Jijjiiruu</b><button class="dl" onclick="document.getElementById('editUserModal').style.display='none'">✖</button></div>
   <input type="hidden" id="euIdx">
-  <label>Maqaa Guutuu (Nama Haaraa):</label><input type="text" id="euFullName" placeholder="Maqaa Guutuu...">
-  <label>Koodii Fayyadamaa (User Code):</label><input type="text" id="euCode" placeholder="Fkn: 1-001">
+  <label>Maqaa Guutuu:</label><input type="text" id="euFullName" placeholder="Maqaa Guutuu...">
+  <label>Koodii Fayyadamaa:</label><input type="text" id="euCode" placeholder="Fkn: 1-001">
   <label>Gahee Hojii (Role):</label>
   <select id="euRole">
-    <option value="head">Itti Gaafatamaa</option>
-    <option value="deputy">Itti Aanaa</option>
-    <option value="cashier">Qarshii Qabaa</option>
-    <option value="audit">Oodiitii</option>
-    <option value="super2">Super Admin 2</option>
-    <option value="super">Super Admin</option>
+    <option value="head">Itti Gaafatamaa</option><option value="deputy">Itti Aanaa</option><option value="cashier">Qarshii Qabaa</option><option value="audit">Oodiitii</option><option value="super2">Super Admin 2</option><option value="super">Super Admin</option>
   </select>
-  <label>Password Haaraa (Yoo jijjiiruu barbaadde qofa):</label><div class="pw-wrap"><input type="password" id="euPass" placeholder="Dhiisi yoo hin jijjiirre"><button type="button" class="pw-eye" onclick="togglePw('euPass')">👁️</button></div>
-  <label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="euBlocked" style="width:auto"> Account kun BLOCK haa ta'u (Mallattoo kaasi yoo banuu barbaadde)</label>
+  <label>Password Haaraa:</label><div class="pw-wrap"><input type="password" id="euPass" placeholder="Dhiisi yoo hin jijjiirre"><button type="button" class="pw-eye" onclick="togglePw('euPass')">👁️</button></div>
+  <label style="display:flex;align-items:center;gap:6px;margin-top:8px"><input type="checkbox" id="euBlocked" style="width:auto"> Account kun BLOCK haa ta'u</label>
   <button class="l-btn" style="background:#16a34a;margin-top:10px" onclick="saveEditedUser()">💾 Olkaa'i (Haaromsi)</button>
 </div></div>
 <div id="appBox">
@@ -200,8 +196,7 @@
     messagingSenderId:"330759292699",
     appId:"1:330759292699:web:6ecd6a14eb1273b18f75be"
   };
-  const app=initializeApp(firebaseConfig);
-  const db=getFirestore(app);
+  const db=getFirestore(initializeApp(firebaseConfig));
 
   function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
   async function sha256(str){var buf=new TextEncoder().encode("DIRREE_SALT_2026_"+str),hash=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("")}
@@ -250,7 +245,7 @@
   function setSyncBadge(t){var e=document.getElementById('syncStatus');if(e)e.textContent=t}
   function showBlockAlert(m){var b=document.getElementById('loginBlockAlert');b.innerHTML=m;b.style.display='block'}
   function hideBlockAlert(){var b=document.getElementById('loginBlockAlert');b.style.display='none';b.innerHTML=''}
-  function resetIdle(){clearTimeout(idleTimer);if(currentUser)idleTimer=setTimeout(function(){doLogout();showBlockAlert("⏳ Daqiiqaa 1 waan hin xuxxuqneef ofumaan Logout taatanittu!")},60000)}
+  function resetIdle(){clearTimeout(idleTimer);if(currentUser)idleTimer=setTimeout(function(){doLogout();showBlockAlert("⏳ Daqiiqaa 1 waan hin xuxxuqneef nageenyaaf ofumaan Logout taatanittu!")},60000)}
   ['click','keydown','touchstart','mousemove','scroll'].forEach(ev=>document.addEventListener(ev,resetIdle));
   window.togglePw=function(id){var e=document.getElementById(id);if(e)e.type=(e.type==='password')?'text':'password'}
   window.setSysWin=function(st){sysWinState=st;['swMin','swMax','swHide'].forEach((id,i)=>document.getElementById(id).className=(['min','max','hide'][i]===st)?'win-btn active':'win-btn');document.getElementById('sysTableWrap').style.display=st==='hide'?'none':'block';renderSys()}
@@ -328,9 +323,15 @@
   window.toggleBlockMem=async function(i){if(isSuperRole())return;dbM[i].blocked=!dbM[i].blocked;await save(true)}
   window.showProfile=function(i){var m=dbM[i],uHist=dbU.filter(x=>x.a===m.a),aHist=dbA.filter(x=>x.a===m.a),tot=uHist.reduce((s,x)=>s+(Number(x.d)||0),0);document.getElementById('profTitle').textContent="👤 "+m.a;document.getElementById('profBody').innerHTML=`<p><b>Ganda:</b> ${esc(m.c)} | <b>Bilbila:</b> ${esc(m.b||'-')}</p><p style="background:#dcfce7;padding:6px"><b>Ida'ama Kaffaltii:</b> ${tot.toFixed(2)} ETB</p><b>Kaffaltii:</b><ul>${uHist.map(x=>`<li>${esc(x.b)} - ${x.d} ETB (${esc(x.c)}) - ${esc(x.e)}</li>`).join('')||'<li>Hin jiru</li>'}</ul><b>Attendance:</b><ul>${aHist.map(x=>`<li>${esc(x.b)}: <b>${esc(x.c)}</b> (${esc(x.d)})</li>`).join('')||'<li>Hin jiru</li>'}</ul>`;document.getElementById('profModal').style.display='flex'}
   window.saveRowAll=async function(i){if(isSuperRole())return;var m=dbM[i];if(m.blocked)return alert("BLOCKED!");var dt=getDt('q'),mG=getMonthGadda(currentUser.grp,dt.m,dt.y),s1=document.getElementById('ra1_'+i).value,s2=document.getElementById('ra2_'+i).value,s3=document.getElementById('ra3_'+i).value,uT=document.getElementById('ruT_'+i).value,uW=document.getElementById('ruW_'+i).value,uA=+document.getElementById('ruA_'+i).value;if(!s1&&!s2&&!s3&&(!uT||uA<=0))return alert("Filannoo guuti!");if(uT&&uA>0){var prev=dbU.filter(x=>x.a===m.a&&x.b===uT&&x.m===dt.m&&x.y===dt.y).length;if(uT==='Mana Gaddaa'){if(mG.length===0){if(!confirm("⚠️ Ji'a kana Manni Gaddaa hin galmoofne! Itti fufuu?"))return}else if(prev>=mG.length){if(!confirm(`⚠️ Duraan si'a ${prev} kaffaleera! Irra deebitee galmeessuu?`))return}}else if(prev>=1){if(!confirm(`⚠️ Ji'a kana "${uT}" duraan kaffaleera! Irra deebitee galmeessuu?`))return}}m.a1=s1;m.a2=s2;m.a3=s3;m.uT=uT;m.uW=uW;m.uA=uA||"";if(s1)dbA.push({a:m.a,b:"Guyyaa Iddirii",g:"",c:s1,d:dt.t});if(s2){var lg=mG[mG.length-1];dbA.push({a:m.a,b:"Mana Gaddi Itti Gale",g:lg?lg.who:"",c:s2,d:lg?lg.date:dt.t})}if(s3)dbA.push({a:m.a,b:"Bakka Awwaalchaa",g:"",c:s3,d:dt.t});if(uT&&uW&&uA>0){var gd=(uT==='Mana Gaddaa'&&mG.length)?mG.map(g=>g.who).join(", "):"";dbU.push({a:m.a,b:uT,g:gd,c:uW,d:uA,e:dt.t,m:dt.m,dy:dt.d,y:dt.y});m.paid=true}await save(true)}
+  window.toggleMemAct=function(i,ev){ev.stopPropagation();var el=document.getElementById('mAct_'+i),vis=el.style.display==='block';document.querySelectorAll('.act-menu').forEach(m=>m.style.display='none');if(!vis)el.style.display='block'}
+  document.addEventListener('click',()=>document.querySelectorAll('.act-menu').forEach(m=>m.style.display='none'));
   window.draw=function(){
     renderGaddaBanner();var md=document.getElementById('mMode').value,h1="",c=0,r=currentUser?currentUser.role:'',superRO=isSuperRole(),gid=superRO?activeViewGrp:(currentUser?currentUser.grp:'g1'),dt=getDt('q'),mG=currentUser?getMonthGadda(gid,dt.m,dt.y):[],dA=(superRO||r==='audit'||r==='cashier')?'disabled':'',dP=(superRO||r==='audit')?'disabled':'';
-    dbM.forEach((x,i)=>{if(x.t===md){c++;if(winState==='max'||(winState==='min'&&c<=3)){var gL=mG.length?`<div style="font-size:10px;color:#991b1b;font-weight:bold">Mana (${mG.length}): ${esc(mG.map(g=>g.who).join(', '))}</div>`:'',mk=v=>`<option value="">-- Filadhu --</option><option ${v==='Dhufe'?'selected':''}>Dhufe</option><option ${v==='Hin dhufne'?'selected':''}>Hin dhufne</option><option ${v==='Hayyama qaba'?'selected':''}>Hayyama qaba</option>`,pt=["Buusii idilee","Aksiyoonaa","Mana Gaddaa","Adabbii","Jaalalaa"],ptH=`<option value="">-- Gosa --</option>`+pt.map(p=>`<option ${x.uT===p?'selected':''}>${p}</option>`).join(''),pwH=`<option ${x.uW==='Kaashii'?'selected':''}>Kaashii</option><option ${x.uW==='Baankii'?'selected':''}>Baankii</option><option ${x.uW==='Telebirr'?'selected':''}>Telebirr</option>`,dis=(superRO||x.blocked)?'disabled':'';h1+=`<tr class="${x.blocked?'row-blk':''}"><td>${c}</td><td><b>${esc(x.a)}</b><br><span style="font-size:10px;color:#475569">${esc(x.c)}</span></td><td><select id="ra1_${i}" ${dA} ${dis}>${mk(x.a1)}</select></td><td>${gL}<select id="ra2_${i}" ${dA} ${dis}>${mk(x.a2)}</select></td><td><select id="ra3_${i}" ${dA} ${dis}>${mk(x.a3)}</select></td><td><select id="ruT_${i}" ${dP} ${dis}>${ptH}</select></td><td><div style="display:flex;gap:2px"><select id="ruW_${i}" ${dP} ${dis} style="width:75px">${pwH}</select><input id="ruA_${i}" type="number" value="${esc(x.uA)}" placeholder="ETB" ${dP} ${dis} style="width:65px"></div></td><td>${superRO?'-':`<button class="save" onclick="saveRowAll(${i})" ${dis}>Olkaa'i</button>`}</td><td>${x.paid?'<span class="st-paid">Kaffaleera</span>':'<span class="st-pend">Hin kaffalle</span>'}</td><td class="mem-col"><button class="prf" onclick="showProfile(${i})">Profile</button> ${dA?'':`<button class="ed" onclick="edM(${i})">Edit</button> <button class="blk" onclick="toggleBlockMem(${i})">${x.blocked?'Unblock':'Block'}</button> <button class="dl" onclick="del('dbM',${i})">Haqi</button>`}</td></tr>`}}});
+    dbM.forEach((x,i)=>{if(x.t===md){c++;if(winState==='max'||(winState==='min'&&c<=3)){
+      var gL=mG.length?`<div style="font-size:10px;color:#991b1b;font-weight:bold">Mana (${mG.length}): ${esc(mG.map(g=>g.who).join(', '))}</div>`:'',mk=v=>`<option value="">-- Filadhu --</option><option ${v==='Dhufe'?'selected':''}>Dhufe</option><option ${v==='Hin dhufne'?'selected':''}>Hin dhufne</option><option ${v==='Hayyama qaba'?'selected':''}>Hayyama qaba</option>`,pt=["Buusii idilee","Aksiyoonaa","Mana Gaddaa","Adabbii","Jaalalaa"],ptH=`<option value="">-- Gosa --</option>`+pt.map(p=>`<option ${x.uT===p?'selected':''}>${p}</option>`).join(''),pwH=`<option ${x.uW==='Kaashii'?'selected':''}>Kaashii</option><option ${x.uW==='Baankii'?'selected':''}>Baankii</option><option ${x.uW==='Telebirr'?'selected':''}>Telebirr</option>`,dis=(superRO||x.blocked)?'disabled':'';
+      var actBtns=`<button class="prf" onclick="showProfile(${i})">👤 Profile</button>`+(dA?'':`<button class="ed" onclick="edM(${i})">✏️ Edit</button><button class="blk" onclick="toggleBlockMem(${i})">${x.blocked?'🔓 Unblock':'🚫 Block'}</button><button class="dl" onclick="del('dbM',${i})">🗑️ Haqi</button>`);
+      h1+=`<tr class="${x.blocked?'row-blk':''}"><td>${c}</td><td><b>${esc(x.a)}</b><br><span style="font-size:10px;color:#475569">${esc(x.c)}</span></td><td><select id="ra1_${i}" ${dA} ${dis}>${mk(x.a1)}</select></td><td>${gL}<select id="ra2_${i}" ${dA} ${dis}>${mk(x.a2)}</select></td><td><select id="ra3_${i}" ${dA} ${dis}>${mk(x.a3)}</select></td><td><select id="ruT_${i}" ${dP} ${dis}>${ptH}</select></td><td><div style="display:flex;gap:2px"><select id="ruW_${i}" ${dP} ${dis} style="width:75px">${pwH}</select><input id="ruA_${i}" type="number" value="${esc(x.uA)}" placeholder="ETB" ${dP} ${dis} style="width:65px"></div></td><td>${superRO?'-':`<button class="save" onclick="saveRowAll(${i})" ${dis}>Olkaa'i</button>`}</td><td>${x.paid?'<span class="st-paid">Kaffaleera</span>':'<span class="st-pend">Hin kaffalle</span>'}</td><td class="mem-col"><button type="button" class="ed" style="background:#334155" onclick="toggleMemAct(${i},event)">⚙️ Filadhu ▾</button><div id="mAct_${i}" class="act-menu">${actBtns}</div></td></tr>`;
+    }}});
     if(winState==='min'&&c>3)h1+=`<tr><td colspan="10" style="text-align:center"><a href="#" onclick="setWin('max');return false">... Hundaa mul'isi (Max) ...</a></td></tr>`;
     document.getElementById('t1').innerHTML=h1;document.getElementById('s1').textContent="Baay'ina Miseensaa: "+c;
     var h2="",ac=0;dbA.slice().reverse().forEach((x,ri)=>{var idx=dbA.length-1-ri;ac++;if(attWinState==='max'||(attWinState==='min'&&ac<=10))h2+=`<tr><td>${ac}</td><td><b>${esc(x.a)}</b></td><td>${esc(x.b)}${x.g?' ('+esc(x.g)+')':''}</td><td><b>${esc(x.c)}</b></td><td>${esc(x.d)}</td><td>${dA?'-':`<button class="dl" onclick="del('dbA',${idx})">Haqi</button>`}</td></tr>`});

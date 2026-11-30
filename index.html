@@ -53,11 +53,11 @@
 </style></head><body>
 <div id="loginBox">
   <div class="l-card" id="loginFormCard">
-    <h2>Dirree Koo</h2><div class="sec-badge">🛡️ SHA-256 & Cloud Synced (Online)</div>
+    <h2>Dirree Koo</h2><div class="sec-badge">🛡️ Firebase Auth & Cloud Synced</div>
     <label>Koodii Fayyadamaa:</label><input type="text" id="lUser" autocomplete="off" placeholder="User Code...">
     <label>Jecha Icchitii:</label><div class="pw-wrap"><input type="password" id="lPass" placeholder="Password..."><button type="button" class="pw-eye" onclick="togglePw('lPass')">👁️</button></div>
     <div id="loginBlockAlert" class="blk-msg"></div>
-    <button class="l-btn" onclick="doLogin()">🔐 Seeni</button>
+    <button class="l-btn" id="loginBtn" onclick="doLogin()">🔐 Seeni</button>
     <span class="f-link" onclick="toggleForgot(true)">🔑 Forget Password?</span>
     <div class="dev-tag">Qopheessaan:- Caalaa Argawuu Itichaa</div>
   </div>
@@ -185,8 +185,10 @@
 <script type="module">
   const u1=atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjEvZmlyZWJhc2UtYXBwLmpz");
   const u2=atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjEvZmlyZWJhc2UtZmlyZXN0b3JlLmpz");
+  const u3=atob("aHR0cHM6Ly93d3cuZ3N0YXRpYy5jb20vZmlyZWJhc2Vqcy8xMS4wLjEvZmlyZWJhc2UtYXV0aC5qcw==");
   const {initializeApp}=await import(u1);
   const {getFirestore,doc,setDoc,getDoc,onSnapshot}=await import(u2);
+  const {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,updatePassword,signOut}=await import(u3);
 
   const firebaseConfig={
     apiKey:"AIzaSyA4xVLqfodz4CGaW22JbvGYAqNCfGvdRjA",
@@ -196,37 +198,34 @@
     messagingSenderId:"330759292699",
     appId:"1:330759292699:web:6ecd6a14eb1273b18f75be"
   };
-  const db=getFirestore(initializeApp(firebaseConfig));
+  const app=initializeApp(firebaseConfig);
+  const db=getFirestore(app);
+  const auth=getAuth(app);
 
+  function toEmail(u){return u.trim().toLowerCase().replace(/[^a-z0-9._-]/g,'_')+"@dirreekoo.app"}
+  function toAuthPass(p){return p.length<6?p+"_DK26":p}
   function esc(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
   async function sha256(str){var buf=new TextEncoder().encode("DIRREE_SALT_2026_"+str),hash=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,"0")).join("")}
 
-  var currentUser=null,activeViewGrp="g1",sysWinState='min',idleTimer=null,userFails={},unsubGroup=null;
+  var currentUser=null,activeViewGrp="g1",sysWinState='min',idleTimer=null,userFails={},unsubGroup=null,unsubSys=null;
   var sysGroups=[{id:"g1",num:1,name:"Garee 1ffaa",blocked:false}];
   var sysUsers=[],grpPerms={},gaddaList={},forgotHash="",sa2Allowed=false;
   var dbM=[],dbA=[],dbU=[],winState='min',attWinState='min',uWinState='min';
 
   function isSuperRole(){return currentUser&&(currentUser.role==='super'||currentUser.role==='super2')}
 
-  onSnapshot(doc(db,"dirree_app","system"),async(snap)=>{
-    if(snap.exists()){
-      const d=snap.data();
-      if(d.groups)sysGroups=d.groups;if(d.users)sysUsers=d.users;if(d.perms)grpPerms=d.perms;
-      if(d.gaddaList)gaddaList=d.gaddaList;if(d.forgotHash)forgotHash=d.forgotHash;sa2Allowed=!!d.sa2Allowed;
-      if(currentUser&&currentUser.role==='super2'&&!sa2Allowed){alert("⛔ Hayyamni Super Admin 2 cufameera!");doLogout();return}
-      if(currentUser){updatePermBtn();updateSa2PermBtn();if(isSuperRole()){populateSuperGrpSelect();renderSys()}renderGaddaBanner();draw();calc();calcAtt()}
-    }else{
-      sysUsers=[
-        {u:"Caalaa",name:"Caalaa Argawuu",h:await sha256("1234"),role:"super",grp:"ALL",blocked:false},
-        {u:"SA2",name:"Super Admin 2",h:await sha256("1234"),role:"super2",grp:"ALL",blocked:false},
-        {u:"1-001",name:"Itti Gaafatamaa 1",h:await sha256("2222"),role:"head",grp:"g1",blocked:false},
-        {u:"1-002",name:"Itti Aanaa 1",h:await sha256("3333"),role:"deputy",grp:"g1",blocked:false},
-        {u:"1-003",name:"Oodiitii 1",h:await sha256("4444"),role:"audit",grp:"g1",blocked:false},
-        {u:"1-004",name:"Qarshii Qabaa 1",h:await sha256("5555"),role:"cashier",grp:"g1",blocked:false}
-      ];
-      forgotHash=await sha256("2019");sa2Allowed=false;await pushSysCloud();
-    }
-  });
+  function startSystemListener(){
+    if(unsubSys)unsubSys();
+    unsubSys=onSnapshot(doc(db,"dirree_app","system"),async(snap)=>{
+      if(snap.exists()){
+        const d=snap.data();
+        if(d.groups)sysGroups=d.groups;if(d.users)sysUsers=d.users;if(d.perms)grpPerms=d.perms;
+        if(d.gaddaList)gaddaList=d.gaddaList;if(d.forgotHash)forgotHash=d.forgotHash;sa2Allowed=!!d.sa2Allowed;
+        if(currentUser&&currentUser.role==='super2'&&!sa2Allowed){alert("⛔ Hayyamni Super Admin 2 cufameera!");doLogout();return}
+        if(currentUser){updatePermBtn();updateSa2PermBtn();if(isSuperRole()){populateSuperGrpSelect();renderSys()}renderGaddaBanner();draw();calc();calcAtt()}
+      }
+    });
+  }
 
   window.doRefresh=async function(){
     if(!currentUser)return;setSyncBadge("⏳ Haaromfamaa jira...");
@@ -265,7 +264,7 @@
   window.deleteGrp=async function(i){var g=sysGroups[i];if(confirm(`Garee "${g.name}" haquu?`)){sysGroups.splice(i,1);sysUsers=sysUsers.filter(u=>u.grp!==g.id);populateSuperGrpSelect();await saveSys()}}
 
   window.toggleForgot=function(s){document.getElementById('loginFormCard').style.display=s?'none':'block';document.getElementById('forgotFormCard').style.display=s?'block':'none'}
-  window.doForgotReset=async function(){var u=document.getElementById('fUser').value.trim(),c=document.getElementById('fCode').value.trim(),np=document.getElementById('fNewPass').value.trim();if(await sha256(c)!==forgotHash)return alert("Forgot Code dogoggora!");if(np.length<4)return alert("Dijiitii 4+ galchi!");var f=sysUsers.find(x=>x.u.toLowerCase()===u.toLowerCase());if(!f)return alert("User hin argamne!");f.h=await sha256(np);await saveSys();alert("Haaromfameera!");toggleForgot(false)}
+  window.doForgotReset=async function(){alert("⚠️ Nageenyaaf jecha Password jijjiiruuf Super Admin quunnamaa!")}
   window.updateForgotCode=async function(){if(currentUser.role!=='super')return alert("Super Admin qofa!");var nc=document.getElementById('s5ForgotCode').value.trim();if(nc.length<4)return alert("Dijiitii 4+ galchi!");forgotHash=await sha256(nc);document.getElementById('s5ForgotCode').value="";await pushSysCloud();alert("Haaromfameera!")}
 
   window.superCreateOrReset=async function(){var g=document.getElementById('s5Grp').value,r=document.getElementById('s5Role').value,fn=document.getElementById('s5FullName').value.trim(),u=document.getElementById('s5User').value.trim(),p=document.getElementById('s5Pass').value.trim();if(r==='super2')g='ALL';if(!g||!u)return alert("Garee fi Koodii galchi!");var ex=sysUsers.find(x=>x.u.toLowerCase()===u.toLowerCase());if(ex){if(ex.role==='super'&&currentUser.role!=='super')return alert("Hin danda'amu!");if(fn)ex.name=fn;if(p.length>=4)ex.h=await sha256(p);ex.role=r;ex.grp=g;ex.blocked=false;alert("Haaromfameera!")}else{if(p.length<4)return alert("Password 4+ galchi!");sysUsers.push({u:u,name:fn||u,h:await sha256(p),role:r,grp:g,blocked:false});alert("Galmaa'eera!")}document.getElementById('s5FullName').value="";document.getElementById('s5User').value="";document.getElementById('s5Pass').value="";await saveSys()}
@@ -289,23 +288,59 @@
   function updatePermBtn(){if(!currentUser)return;var a=!!grpPerms[currentUser.grp],b=document.getElementById('btnPerm'),bm=document.getElementById('btnPermMob');b.textContent=a?"🔓 Hayyama: BANAA":"🔑 Hayyama: CUFAA";b.style.background=a?"#16a34a":"#7c3aed";bm.textContent=a?"🔓 Hayyama: BANAA":"🔑 Hayyama: CUFAA"}
   window.toggleDeputyPerm=async function(){if(isSuperRole())return;grpPerms[currentUser.grp]=!grpPerms[currentUser.grp];updatePermBtn();await pushSysCloud()}
   window.openPassModal=function(){document.getElementById('oldP').value="";document.getElementById('newP1').value="";document.getElementById('newP2').value="";document.getElementById('passModal').style.display='flex'}
-  window.changeOwnPass=async function(){if(!currentUser)return;var op=document.getElementById('oldP').value.trim(),p1=document.getElementById('newP1').value.trim(),p2=document.getElementById('newP2').value.trim();if(await sha256(op)!==currentUser.h)return alert("Dogoggora!");if(p1.length<4||p1!==p2)return alert("Sirriitti guuti!");var nh=await sha256(p1);currentUser.h=nh;var idx=sysUsers.findIndex(x=>x.u===currentUser.u);if(idx!==-1)sysUsers[idx].h=nh;await saveSys();document.getElementById('passModal').style.display='none';alert("Jijjiirameera!")}
+  window.changeOwnPass=async function(){
+    if(!currentUser)return;var op=document.getElementById('oldP').value.trim(),p1=document.getElementById('newP1').value.trim(),p2=document.getElementById('newP2').value.trim();
+    if(await sha256(op)!==currentUser.h)return alert("Password duraanii dogoggora!");if(p1.length<4||p1!==p2)return alert("Dijiitii 4+ fi wal-fakkaataa galchi!");
+    try{if(auth.currentUser)await updatePassword(auth.currentUser,toAuthPass(p1));var nh=await sha256(p1);currentUser.h=nh;var idx=sysUsers.findIndex(x=>x.u===currentUser.u);if(idx!==-1)sysUsers[idx].h=nh;await saveSys();document.getElementById('passModal').style.display='none';alert("Password milkaa'inaan jijjiirameera!")}catch(e){alert("Irra deebi'ii Logout godhii seeniitii jijjiiri!")}
+  }
 
   window.addGaddaEvent=async function(){if(isSuperRole())return;var who=document.getElementById('gaddaWho').value.trim();if(!who)return alert("Maqaa barreessi!");var dt=getDt('g'),gid=currentUser.grp;if(!gaddaList[gid])gaddaList[gid]=[];gaddaList[gid].push({who:who,date:dt.t,m:dt.m,y:dt.y});document.getElementById('gaddaWho').value="";document.getElementById('headGaddaBox').style.display='none';renderGaddaBanner();draw();await pushSysCloud();alert("Galmaa'eera!")}
   function getMonthGadda(gid,m,y){return(gaddaList[gid]||[]).filter(g=>g.m===m&&g.y===y)}
   function renderGaddaBanner(){if(!currentUser)return;var gid=isSuperRole()?activeViewGrp:currentUser.grp,dt=getDt('q'),mG=getMonthGadda(gid,dt.m,dt.y),bn=document.getElementById('gaddaBanner');if(mG.length>0){bn.style.display='block';bn.innerHTML="🕯️ <b>Mana Gaddaa Ji'a Kanaa ("+mG.length+"):</b> "+mG.map(g=>esc(g.who)+" ("+esc(g.date)+")").join(" | ")}else bn.style.display='none'}
 
   window.doLogin=async function(){
-    hideBlockAlert();var u=document.getElementById('lUser').value.trim(),p=document.getElementById('lPass').value.trim();if(!u||!p)return showBlockAlert("Koodii fi Password galchi!");var f=sysUsers.find(x=>x.u.toLowerCase()===u.toLowerCase());if(!f)return showBlockAlert("Koodiin kun hin jiru!");if(f.blocked)return showBlockAlert("⛔ Account kun BLOCK ta'eera!");if(f.role==='super2'&&!sa2Allowed)return showBlockAlert("⛔ Hayyamni Super Admin 2 CUFAA dha!");if(f.grp!=="ALL"){var g=sysGroups.find(x=>x.id===f.grp);if(g&&g.blocked)return showBlockAlert("⛔ Gareen kun BLOCK ta'eera!")}if(await sha256(p)!==f.h){userFails[u.toLowerCase()]=(userFails[u.toLowerCase()]||0)+1;if(userFails[u.toLowerCase()]>=5&&f.role!=='super'){f.blocked=true;await saveSys();return showBlockAlert("⛔ Si'a 5 dogoggortaniittu! BLOCK ta'eera.")}return showBlockAlert("❌ Password dogoggora! ("+userFails[u.toLowerCase()]+"/5)")}
-    userFails[u.toLowerCase()]=0;currentUser=f;resetIdle();document.getElementById('loginBox').style.display='none';document.getElementById('appBox').style.display='flex';
-    var rn={super:"Super Admin",super2:"Super Admin 2",head:"Itti Gaafatamaa",deputy:"Itti Aanaa",audit:"Oodiitii",cashier:"Qarshii Qabaa"};document.getElementById('roleBadge').textContent=(f.name||f.u)+" ("+rn[f.role]+")";
-    var sAny=isSuperRole(),isMS=(f.role==='super');document.getElementById('b6').style.display=sAny?'block':'none';document.getElementById('superGrpWrap').style.display=sAny?'flex':'none';document.getElementById('grpBadge').style.display=sAny?'none':'inline-block';document.getElementById('superViewOnlyAlert').style.display=sAny?'block':'none';document.getElementById('sysAdminTitle').textContent=isMS?"Super Admin (Caalaa)":"Super Admin 2 ("+(f.name||f.u)+")";
-    document.getElementById('btnSa2Perm').style.display=isMS?'block':'none';document.getElementById('btnSa2PermMob').style.display=isMS?'block':'none';document.getElementById('sysSa2PermCardBtn').style.display=isMS?'inline-block':'none';
-    document.getElementById('btnPerm').style.display=(f.role==='head')?'block':'none';document.getElementById('btnPermMob').style.display=(f.role==='head')?'block':'none';
-    document.getElementById('headGaddaWrap').style.display=(f.role==='head'||f.role==='deputy')?'block':'none';document.getElementById('headGaddaBox').style.display='none';
-    updatePermBtn();updateSa2PermBtn();if(sAny){populateSuperGrpSelect();listenToGroupData(sysGroups.length>0?sysGroups[0].id:"g1");tab(6);renderSys()}else{document.getElementById('grpBadge').textContent=getGrpName(f.grp);listenToGroupData(f.grp);tab(1)}
+    hideBlockAlert();var u=document.getElementById('lUser').value.trim(),p=document.getElementById('lPass').value.trim();
+    if(!u||!p)return showBlockAlert("Koodii fi Password galchi!");
+    var btn=document.getElementById('loginBtn');btn.disabled=true;btn.textContent="⏳ Seenaa jira...";
+    try{
+      var em=toEmail(u),ap=toAuthPass(p);
+      try{await signInWithEmailAndPassword(auth,em,ap)}
+      catch(e){
+        if(e.code==='auth/user-not-found'||e.code==='auth/invalid-credential'||e.code==='auth/invalid-login-credentials'){
+          try{await createUserWithEmailAndPassword(auth,em,ap)}catch(ce){throw e}
+        }else throw e;
+      }
+      var snap=await getDoc(doc(db,"dirree_app","system"));
+      if(snap.exists()){
+        const d=snap.data();
+        if(d.groups)sysGroups=d.groups;if(d.users)sysUsers=d.users;if(d.perms)grpPerms=d.perms;
+        if(d.gaddaList)gaddaList=d.gaddaList;if(d.forgotHash)forgotHash=d.forgotHash;sa2Allowed=!!d.sa2Allowed;
+      }else{
+        sysUsers=[{u:"Caalaa",name:"Caalaa Argawuu",h:await sha256("1234"),role:"super",grp:"ALL",blocked:false},{u:"SA2",name:"Super Admin 2",h:await sha256("1234"),role:"super2",grp:"ALL",blocked:false},{u:"1-001",name:"Itti Gaafatamaa 1",h:await sha256("2222"),role:"head",grp:"g1",blocked:false},{u:"1-002",name:"Itti Aanaa 1",h:await sha256("3333"),role:"deputy",grp:"g1",blocked:false},{u:"1-003",name:"Oodiitii 1",h:await sha256("4444"),role:"audit",grp:"g1",blocked:false},{u:"1-004",name:"Qarshii Qabaa 1",h:await sha256("5555"),role:"cashier",grp:"g1",blocked:false}];
+        forgotHash=await sha256("2019");sa2Allowed=false;await pushSysCloud();
+      }
+      var f=sysUsers.find(x=>x.u.toLowerCase()===u.toLowerCase());
+      if(!f){await signOut(auth);return showBlockAlert("Koodiin kun hin jiru!")}
+      if(f.blocked){await signOut(auth);return showBlockAlert("⛔ Account kun BLOCK ta'eera!")}
+      if(f.role==='super2'&&!sa2Allowed){await signOut(auth);return showBlockAlert("⛔ Hayyamni Super Admin 2 CUFAA dha!")}
+      if(f.grp!=="ALL"){var g=sysGroups.find(x=>x.id===f.grp);if(g&&g.blocked){await signOut(auth);return showBlockAlert("⛔ Gareen kun BLOCK ta'eera!")}}
+      if(await sha256(p)!==f.h){
+        userFails[u.toLowerCase()]=(userFails[u.toLowerCase()]||0)+1;
+        if(userFails[u.toLowerCase()]>=5&&f.role!=='super'){f.blocked=true;await saveSys();await signOut(auth);return showBlockAlert("⛔ Si'a 5 dogoggortaniittu! BLOCK ta'eera.")}
+        await signOut(auth);return showBlockAlert("❌ Password dogoggora! ("+userFails[u.toLowerCase()]+"/5)");
+      }
+      userFails[u.toLowerCase()]=0;currentUser=f;resetIdle();startSystemListener();
+      document.getElementById('loginBox').style.display='none';document.getElementById('appBox').style.display='flex';
+      var rn={super:"Super Admin",super2:"Super Admin 2",head:"Itti Gaafatamaa",deputy:"Itti Aanaa",audit:"Oodiitii",cashier:"Qarshii Qabaa"};document.getElementById('roleBadge').textContent=(f.name||f.u)+" ("+rn[f.role]+")";
+      var sAny=isSuperRole(),isMS=(f.role==='super');document.getElementById('b6').style.display=sAny?'block':'none';document.getElementById('superGrpWrap').style.display=sAny?'flex':'none';document.getElementById('grpBadge').style.display=sAny?'none':'inline-block';document.getElementById('superViewOnlyAlert').style.display=sAny?'block':'none';document.getElementById('sysAdminTitle').textContent=isMS?"Super Admin (Caalaa)":"Super Admin 2 ("+(f.name||f.u)+")";
+      document.getElementById('btnSa2Perm').style.display=isMS?'block':'none';document.getElementById('btnSa2PermMob').style.display=isMS?'block':'none';document.getElementById('sysSa2PermCardBtn').style.display=isMS?'inline-block':'none';
+      document.getElementById('btnPerm').style.display=(f.role==='head')?'block':'none';document.getElementById('btnPermMob').style.display=(f.role==='head')?'block':'none';
+      document.getElementById('headGaddaWrap').style.display=(f.role==='head'||f.role==='deputy')?'block':'none';document.getElementById('headGaddaBox').style.display='none';
+      updatePermBtn();updateSa2PermBtn();if(sAny){populateSuperGrpSelect();listenToGroupData(sysGroups.length>0?sysGroups[0].id:"g1");tab(6);renderSys()}else{document.getElementById('grpBadge').textContent=getGrpName(f.grp);listenToGroupData(f.grp);tab(1)}
+    }catch(err){showBlockAlert("❌ Koodii ykn Password dogoggora!")}
+    finally{btn.disabled=false;btn.textContent="🔐 Seeni"}
   }
-  window.doLogout=function(){if(unsubGroup)unsubGroup();currentUser=null;clearTimeout(idleTimer);hideBlockAlert();document.getElementById('lUser').value="";document.getElementById('lPass').value="";document.getElementById('appBox').style.display='none';document.getElementById('loginBox').style.display='flex'}
+  window.doLogout=async function(){if(unsubGroup)unsubGroup();if(unsubSys)unsubSys();try{await signOut(auth)}catch(e){}currentUser=null;clearTimeout(idleTimer);hideBlockAlert();document.getElementById('lUser').value="";document.getElementById('lPass').value="";document.getElementById('appBox').style.display='none';document.getElementById('loginBox').style.display='flex'}
   var jiota=["Fulbaana","Onkololeessa","Sadaasa","Muddee","Amajjii","Guraandhala","Bitootessa","Ebla","Caamsaa","Waxabajjii","Adoolessa","Hagayya","Qaammee"];
   ['m','g','q'].forEach(p=>{document.getElementById(p+'Mo').innerHTML=jiota.map((m,i)=>`<option value="${i+1}" ${i===2?'selected':''}>${m}</option>`).join('');var dH="",yH="";for(var d=1;d<=30;d++)dH+=`<option value="${d}" ${d===20?'selected':''}>${d}</option>`;for(var y=2018;y<=2025;y++)yH+=`<option value="${y}" ${y===2019?'selected':''}>${y}</option>`;document.getElementById(p+'Dy').innerHTML=dH;document.getElementById(p+'Yr').innerHTML=yH});
   function getDt(p){var m=+document.getElementById(p+'Mo').value,d=+document.getElementById(p+'Dy').value,y=+document.getElementById(p+'Yr').value;return{t:jiota[m-1]+" "+d+", "+y,m:m,d:d,y:y}}
